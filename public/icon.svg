@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="VeloLink logo">
+  <rect width="512" height="512" rx="112" fill="#5B21B6"/>
+  <path d="M164 176c-44 0-80 36-80 80s36 80 80 80h74c18 0 32-14 32-32s-14-32-32-32h-74c-9 0-16-7-16-16s7-16 16-16h112l-26-26c-12-12-12-33 0-45s33-12 45 0l80 80c12 12 12 33 0 45l-80 80c-12 12-33 12-45 0-12-12-12-33 0-45l26-26H164" fill="#FFFFFF" fill-opacity="0.96"/>
+  <circle cx="364" cy="148" r="24" fill="#DDD6FE"/>
+</svg>
