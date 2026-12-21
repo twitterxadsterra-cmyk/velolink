@@ -23,7 +23,7 @@ export function sanitizeSlug(raw: string): string {
     .slice(0, 64);
 }
 
-export function generateSlug(len = 7): string {
+export function generateSlug(len = 4): string {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   let out = '';
   for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
@@ -96,4 +96,39 @@ export function defaultSiteDomain(): string {
     return window.location.hostname;
   }
   return 'yourbrand.netlify.app';
+}
+
+export interface VideoUrlMeta {
+  provider: 'youtube' | 'vimeo' | 'direct' | 'web';
+  id?: string;
+  thumbnailUrl?: string;
+  embedUrl?: string;
+  isDirectVideo: boolean;
+}
+
+export function extractVideoMeta(raw: string): VideoUrlMeta {
+  const trimmed = raw.trim();
+  const yt = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (yt) {
+    return {
+      provider: 'youtube',
+      id: yt[1],
+      thumbnailUrl: `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`,
+      embedUrl: `https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&playsinline=1&rel=0&modestbranding=1`,
+      isDirectVideo: false,
+    };
+  }
+  const vm = trimmed.match(/vimeo\.com\/(?:video\/)?(\d{6,12})/);
+  if (vm) {
+    return {
+      provider: 'vimeo',
+      id: vm[1],
+      embedUrl: `https://player.vimeo.com/video/${vm[1]}?autoplay=1&muted=1&loop=1&playsinline=1`,
+      isDirectVideo: false,
+    };
+  }
+  if (/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(trimmed)) {
+    return { provider: 'direct', isDirectVideo: true };
+  }
+  return { provider: 'web', isDirectVideo: false };
 }
