@@ -8,7 +8,7 @@ const ALLOWED_EMAILS = (process.env.ADMIN_ALLOWED_EMAILS || '')
   .map((s) => s.trim().toLowerCase())
   .filter(Boolean);
 
-const SLUG_RE = /^[a-zA-Z0-9_-]{3,64}$/;
+const SLUG_RE = /^[a-zA-Z0-9_-]{2,64}$/;
 const ALLOWED_TYPES = new Set(['SMART', 'VIDEO', 'IMAGE', 'DOUBLE_LINK']);
 const ALLOWED_EXT = new Set(['', '.mp4', '.mov', '.mp3', '.pdf']);
 const ALLOWED_TIMERS = new Set([0, 30, 60, 120, 180, 300]);
@@ -34,7 +34,7 @@ function isSafeUrl(raw: string): boolean {
   }
 }
 
-function randomSlug(len = 7): string {
+function randomSlug(len = 4): string {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   let out = '';
   for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
@@ -97,7 +97,7 @@ export const handler: Handler = async (event) => {
   // Slug availability check
   if (subPath === 'check-slug' && method === 'GET') {
     const slug = String(event.queryStringParameters?.slug || '').trim().toLowerCase();
-    if (!SLUG_RE.test(slug)) return json(400, { available: false, error: 'Use 3-64 letters, digits, hyphens, or underscores.' });
+    if (!SLUG_RE.test(slug)) return json(400, { available: false, error: 'Use 2-64 letters, digits, hyphens, or underscores.' });
     const { data } = await admin.from('links').select('id').eq('slug', slug).maybeSingle();
     return json(200, { slug, available: !data });
   }
@@ -136,11 +136,15 @@ export const handler: Handler = async (event) => {
       const aspectRatio = ALLOWED_RATIOS.has(body.aspect_ratio) ? body.aspect_ratio : '16:9';
       let slug = String(body.slug || '').trim().toLowerCase();
       if (!slug) {
-        slug = randomSlug(7);
+        slug = randomSlug(4);
         const { data: ex } = await admin.from('links').select('id').eq('slug', slug).maybeSingle();
-        if (ex) slug = randomSlug(9);
+        if (ex) {
+          slug = randomSlug(4);
+          const { data: ex2 } = await admin.from('links').select('id').eq('slug', slug).maybeSingle();
+          if (ex2) slug = randomSlug(5);
+        }
       } else if (!SLUG_RE.test(slug)) {
-        return json(400, { error: 'Invalid custom alias.' });
+        return json(400, { error: 'Invalid custom alias (use 2-64 letters, numbers, - or _).' });
       }
       const { data: created, error } = await admin
         .from('links')
