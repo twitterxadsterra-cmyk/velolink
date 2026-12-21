@@ -39,7 +39,7 @@ export function SmartLinkPage({
   async function checkAlias(raw: string) {
     const clean = sanitizeSlug(raw);
     setSlug(clean);
-    if (clean.length < 3) {
+    if (clean.length < 2) {
       setSlugStatus('idle');
       return;
     }
@@ -114,7 +114,7 @@ export function SmartLinkPage({
           const { link } = await api.createLink({
             destination_url: url,
             domain,
-            slug: generateSlug(7),
+            slug: generateSlug(4),
             link_type: 'SMART',
             extension,
             preview_enabled: previewEnabled,
@@ -220,22 +220,27 @@ export function SmartLinkPage({
               </div>
               <button
                 type="button"
-                onClick={() => checkAlias(generateSlug(7))}
+                onClick={() => checkAlias(generateSlug(4))}
                 className="mb-6 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
-                title="Random alias"
+                title="Random short alias (4 chars)"
               >
                 <RefreshCw className="h-4 w-4" />
               </button>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3 dark:border-slate-800 dark:bg-slate-800/50">
-              <label className="flex items-center justify-between text-sm font-semibold text-slate-800 dark:text-slate-200">
-                <span>Enable Preview &amp; Open Graph Card</span>
+              <label className="flex items-start justify-between gap-3 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                <span>
+                  Social Preview Metadata (OG Tags)
+                  <span className="block text-[11px] font-normal text-slate-500">
+                    Real visitors jump directly to the destination URL via instant HTTP 302 redirect (no waiting card).
+                  </span>
+                </span>
                 <input
                   type="checkbox"
                   checked={previewEnabled}
                   onChange={(e) => setPreviewEnabled(e.target.checked)}
-                  className="h-4 w-4 accent-violet-600"
+                  className="mt-1 h-4 w-4 shrink-0 accent-violet-600"
                 />
               </label>
               {previewEnabled && (
